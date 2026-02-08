@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Meşeli Meyhane | Rezervasyon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f9f6;
+    color: #2f4f3f;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+.container {
+    background: #ffffff;
+    max-width: 420px;
+    width: 100%;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+h1 {
+    text-align: center;
+    color: #2f6b4f;
+}
+label {
+    margin-top: 10px;
+    display: block;
+    font-weight: bold;
+}
+input, select, textarea, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 10px;
+    border: 1px solid #cfded6;
+    font-size: 15px;
+}
+button {
+    background: #3a7d5c;
+    color: white;
+    border: none;
+    margin-top: 15px;
+}
+button:hover {
+    background: #2f6b4f;
+}
+.lang {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.call-btn {
+    background: #6fa88a;
+}
+.note {
+    font-size: 13px;
+    margin-top: 8px;
+    color: #666;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="lang">
+        <button type="button" onclick="setLang('tr')">Türkçe</button>
+        <button type="button" onclick="setLang('ar')">العربية</button>
+    </div>
+
+    <h1 id="title">Rezervasyon</h1>
+
+    <label id="lblName">İsim</label>
+    <input id="name">
+
+    <label id="lblGuests">Kişi Sayısı</label>
+    <select id="guests"></select>
+
+    <label id="lblPhone">Telefon</label>
+    <input id="phone">
+
+    <label id="lblDate">Tarih</label>
+    <input type="date" id="date">
+
+    <label id="lblTime">Saat</label>
+    <input type="time" id="time">
+
+    <label id="lblNote">Not</label>
+    <textarea id="note"></textarea>
+
+    <button onclick="sendWhatsApp()" id="sendBtn">WhatsApp ile Gönder</button>
+    <button class="call-btn" onclick="callNow()">📞 Ara</button>
+
+    <div class="note" id="workHours">
+        Pazartesi–Cumartesi: 12:00 – 00:00<br>
+        Pazar: 14:00 – 22:00
+    </div>
+</div>
+
+<script>
+let lang = 'tr';
+const phoneNumber = '905314528770';
+
+const text = {
+    tr: {
+        title: 'Rezervasyon',
+        name: 'İsim',
+        guests: 'Kişi Sayısı',
+        phone: 'Telefon',
+        date: 'Tarih',
+        time: 'Saat',
+        note: 'Not',
+        send: 'WhatsApp ile Gönder',
+        error: 'Seçilen saat çalışma saatleri dışındadır',
+        msg: (n,g,p,d,t,no) =>
+`Yeni Rezervasyon 📌
+İsim: ${n}
+Kişi: ${g}
+Telefon: ${p}
+Tarih: ${d}
+Saat: ${t}
+Not: ${no}`,
+        confirm: 'Rezervasyon talebiniz alınmıştır. Meşeli Meyhane sizi arayacaktır 🍷'
+    },
+    ar: {
+        title: 'حجز طاولة',
+        name: 'الاسم',
+        guests: 'عدد الأشخاص',
+        phone: 'رقم الهاتف',
+        date: 'التاريخ',
+        time: 'الوقت',
+        note: 'ملاحظات',
+        send: 'إرسال عبر واتساب',
+        error: 'الوقت المختار خارج أوقات العمل',
+        msg: (n,g,p,d,t,no) =>
+`طلب حجز جديد 📌
+الاسم: ${n}
+عدد الأشخاص: ${g}
+رقم الهاتف: ${p}
+التاريخ: ${d}
+الوقت: ${t}
+ملاحظات: ${no}`,
+        confirm: 'تم استلام طلب الحجز، سيتواصل معكم مطعم Meşeli Meyhane 🍷'
+    }
+};
+
+function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.getElementById('title').innerText = text[l].title;
+    lblName.innerText = text[l].name;
+    lblGuests.innerText = text[l].guests;
+    lblPhone.innerText = text[l].phone;
+    lblDate.innerText = text[l].date;
+    lblTime.innerText = text[l].time;
+    lblNote.innerText = text[l].note;
+    sendBtn.innerText = text[l].send;
+}
+
+function populateGuests() {
+    const g = document.getElementById('guests');
+    for (let i = 1; i <= 250; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.text = i;
+        g.appendChild(opt);
+    }
+}
+
+function checkHours(date, time) {
+    const d = new Date(date).getDay();
+    const h = parseInt(time.split(':')[0]);
+    if (d === 0) return h >= 14 && h < 22;
+    return h >= 12 || h < 0;
+}
+
+function sendWhatsApp() {
+    const n = name.value;
+    const g = guests.value;
+    const p = phone.value;
+    const d = date.value;
+    const t = time.value;
+    const no = note.value;
+
+    if (!checkHours(d, t)) {
+        alert(text[lang].error);
+        return;
+    }
+
+    const msg = encodeURIComponent(text[lang].msg(n,g,p,d,t,no));
+    window.open(`https://wa.me/${phoneNumber}?text=${msg}`, '_blank');
+
+    setTimeout(() => {
+        window.open(`https://wa.me/${p}?text=${encodeURIComponent(text[lang].confirm)}`, '_blank');
+    }, 1000);
+}
+
+function callNow() {
+    window.location.href = 'tel:+905314528770';
+}
+
+populateGuests();
+setLang('tr');
+</script>
+
+</body>
+</html>
